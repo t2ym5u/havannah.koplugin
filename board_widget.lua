@@ -13,6 +13,7 @@ local C_BG     = Blitbuffer.COLOR_WHITE
 local C_LINE   = Blitbuffer.COLOR_GRAY_9
 local C_INK    = Blitbuffer.COLOR_BLACK
 local C_CORNER = Blitbuffer.COLOR_GRAY_D
+local C_SUGGEST = Blitbuffer.COLOR_GRAY_9   -- cell of the suggested move
 local C_CHAIN  = Blitbuffer.COLOR_GRAY_B
 
 -- ---------------------------------------------------------------------------
@@ -24,6 +25,7 @@ local C_CHAIN  = Blitbuffer.COLOR_GRAY_B
 -- ---------------------------------------------------------------------------
 
 local Widget = InputContainer:extend{
+    suggestion   = nil,  -- { cell } marked by "Suggest a move", not played
     board        = nil,
     onCellAction = nil,   -- callback(i)
     max_width    = 300,
@@ -93,7 +95,9 @@ function Widget:paintTo(bb, x, y)
     local thick = math.max(3, math.floor(s * 0.16))
     for i = 1, g.count do
         local cx, cy = self:center(i)
-        local fill = board:isChainCell(i) and C_CHAIN or (g.corner[i] ~= 0 and C_CORNER or C_BG)
+        local fill = board:isChainCell(i) and C_CHAIN
+            or (self.suggestion and self.suggestion.cell == i and C_SUGGEST)
+            or (g.corner[i] ~= 0 and C_CORNER or C_BG)
         HexGrid.paintCell(bb, x + cx, y + cy, s, fill, C_LINE, lw)
     end
     for i = 1, g.count do
@@ -119,6 +123,12 @@ function Widget:paintTo(bb, x, y)
             if i == last then
                 bb:paintCircle(px, py, math.max(2, math.floor(rad * 0.25)), v == Board.BLACK and C_BG or C_INK)
             end
+        elseif self.suggestion and self.suggestion.cell == i then
+            -- Suggested move: a grey cell with a small target ring
+            -- (a full-size ring would read as a White stone).
+            local cx, cy = self:center(i)
+            local px, py = math.floor(x + cx + 0.5), math.floor(y + cy + 0.5)
+            bb:paintCircle(px, py, math.floor(rad * 0.45), C_INK, math.max(2, math.floor(ring * 0.6)))
         end
     end
 end

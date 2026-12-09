@@ -23,4 +23,7 @@ return {
     ["%1 (%2)"]  = { fr = "%1 (%2)", es = "%1 (%2)", de = "%1 (%2)" },
     ["Draw: the board is full."] = { fr = "Match nul : le plateau est plein.", es = "Empate: el tablero está lleno.", de = "Unentschieden: das Brett ist voll." },
     ["Havannah — make a ring, a bridge between two corners or a fork touching three sides, against the AI or a friend."] = { fr = "Havannah — formez un anneau, un pont entre deux coins ou une fourche qui touche trois côtés, contre l'IA ou un ami.", es = "Havannah — forma un anillo, un puente entre dos esquinas o una horquilla que toque tres lados, contra la IA o un amigo.", de = "Havannah — bilde einen Ring, eine Brücke zwischen zwei Ecken oder eine Gabel an drei Seiten, gegen die KI oder einen Freund." },
+    ["Suggest a move"] = { fr = "Suggérer un coup", es = "Sugerir una jugada", de = "Zug vorschlagen" },
+    ["Thinking…"] = { fr = "Réflexion…", es = "Pensando…", de = "Denke nach…" },
+    ["Suggested move highlighted"] = { fr = "Coup suggéré en surbrillance", es = "Jugada sugerida resaltada", de = "Vorgeschlagener Zug hervorgehoben" },
 }
