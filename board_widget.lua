@@ -91,8 +91,10 @@ function Widget:paintTo(bb, x, y)
     bb:paintRect(x, y, self.dimen.w, self.dimen.h, C_BG)
     local board, s = self.board, self.s
     local g = Board.geometry(board.n)
-    local lw = math.max(1, math.floor(s * 0.05))
-    local thick = math.max(3, math.floor(s * 0.16))
+    -- Display setting: thick grid lines (game_display.lua, loaded by the screen).
+    local lineWidth = require("game_display").lineWidth
+    local lw = lineWidth(math.max(1, math.floor(s * 0.05)))
+    local thick = lineWidth(math.max(3, math.floor(s * 0.16)))
     for i = 1, g.count do
         local cx, cy = self:center(i)
         local fill = board:isChainCell(i) and C_CHAIN

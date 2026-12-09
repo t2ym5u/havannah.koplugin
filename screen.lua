@@ -60,6 +60,11 @@ Jouer en premier est un avantage : contre l'ordinateur, vous pouvez choisir les 
 
 local HavannahScreen = ScreenBase:extend{}
 
+-- Closing the game drops the AI's search tree (ai.lua, releaseTree).
+function HavannahScreen:onCloseWidget()
+    if HavannahAI.releaseTree then HavannahAI.releaseTree() end
+end
+
 -- ---------------------------------------------------------------------------
 -- Lifecycle
 -- ---------------------------------------------------------------------------
@@ -138,6 +143,11 @@ function HavannahScreen:buildLayout()
         cell   = 2 * self.board_widget.hw,
         build  = makeWidget,
         share  = { "suggestion" },
+        -- Cells have a single index: reveal(i) places cell i.
+        locate = function(big, i)
+            local cx, cy = big:center(i)
+            return cx - big.hw, cy - big.s, 2 * big.hw, 2 * big.s
+        end,
     })
     local board_frame = FrameContainer:new{
         padding    = 0,
@@ -176,7 +186,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function HavannahScreen:_afterMove(result)
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     self.plugin:saveState(self:serializeState())
     self:updateStatus()
     if result == "won" or result == "draw" then
@@ -203,7 +213,7 @@ function HavannahScreen:onUndo()
     if self.plugin:getSetting("players", 1) == 1 then
         while self:_isAITurn() and self.board:undo() do end
     end
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     self.plugin:saveState(self:serializeState())
     self:updateStatus()
     -- Undoing the AI's opening leaves it to move again.
@@ -224,7 +234,10 @@ function HavannahScreen:triggerAI()
         -- A new game may have replaced the board meanwhile.
         if board ~= self.board or not self:_isAITurn() then return end
         local diff = self.plugin:getSetting("difficulty", "medium")
-        self:_afterMove(board:playIndex(HavannahAI.chooseMove(board, diff)))
+        local result = board:playIndex(HavannahAI.chooseMove(board, diff))
+        -- A zoomed board shows the AI's stone, wherever it is.
+        self:revealOnZoom(board:lastCell())
+        self:_afterMove(result)
     end)
 end
 
@@ -265,11 +278,19 @@ function HavannahScreen:findSuggestion()
     return { cell = HavannahAI.chooseMove(self.board, "hard") }
 end
 
+-- Moves a zoomed board's view (common/board_zoom.lua) onto cell i.
+function HavannahScreen:revealOnZoom(i)
+    local zoom = rawget(self, "board_zoom")
+    if zoom and i then zoom:reveal(i) end
+end
+
 function HavannahScreen:showSuggestion()
     local move = self:canSuggest() and self:findSuggestion()
     if move then
         self.suggestion = move
         self.board_widget.suggestion = move
+        -- A zoomed board moves its view onto the suggested cell.
+        self:revealOnZoom(move.cell)
     end
     self:updateStatus()
 end
